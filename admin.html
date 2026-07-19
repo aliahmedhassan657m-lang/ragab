@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Idea to Web</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+    <style>
+        :root{--gold:#D4AF37;--gold-light:#F3E5AB;--gold-dark:#AA771C;--black:#050505;--dark:#0a0a0a;--card:#121212;--border:#222;--white:#FFF;--gray:#888;--green:#25D366;--orange:#f59e0b;--red:#ef4444;--blue:#3b82f6}
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Cairo',sans-serif;background:var(--dark);color:var(--white);min-height:100vh}
+        .login-screen{display:flex;justify-content:center;align-items:center;min-height:100vh;background:radial-gradient(circle at center,#1a1a1a 0%,var(--black) 100%)}
+        .login-box{background:var(--card);border:1px solid var(--gold);border-radius:20px;padding:50px 40px;max-width:420px;width:90%;text-align:center}
+        .login-box h1{font-size:2rem;color:var(--gold);margin-bottom:8px}
+        .login-box p{color:var(--gray);margin-bottom:30px;font-size:.95rem}
+        .login-box input{width:100%;padding:16px 20px;background:var(--black);border:1px solid var(--border);border-radius:12px;color:var(--white);font-family:'Cairo',sans-serif;font-size:1.1rem;text-align:center;outline:none;margin-bottom:20px;transition:.3s}
+        .login-box input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.15)}
+        .login-box input::placeholder{color:#555}
+        .login-btn{width:100%;padding:16px;background:linear-gradient(45deg,var(--gold-dark),var(--gold),var(--gold-light));background-size:300% 100%;color:var(--black);border:none;border-radius:12px;font-family:'Cairo',sans-serif;font-size:1.15rem;font-weight:700;cursor:pointer;transition:.3s;animation:shimmer 3s linear infinite}
+        @keyframes shimmer{0%{background-position:0% 0}100%{background-position:100% 0}}
+        .login-btn:hover{transform:scale(1.02);box-shadow:0 8px 25px rgba(212,175,55,.4)}
+        .login-error{color:var(--red);margin-top:15px;font-size:.9rem;display:none}
+        .dashboard{display:none}
+        .dash-header{background:var(--card);border-bottom:1px solid var(--border);padding:15px 5%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+        .dash-brand h1{font-size:1.4rem;color:var(--gold)}
+        .dash-brand span{color:var(--gray);font-size:.85rem}
+        .dash-actions{display:flex;align-items:center;gap:15px}
+        .btn-dash{padding:10px 22px;border-radius:10px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;transition:.3s;border:none}
+        .btn-refresh{background:rgba(212,175,55,.1);color:var(--gold);border:1px solid var(--gold)}
+        .btn-refresh:hover{background:var(--gold);color:var(--black)}
+        .btn-site{background:rgba(59,130,246,.1);color:var(--blue);border:1px solid var(--blue)}
+        .btn-site:hover{background:var(--blue);color:var(--white)}
+        .btn-logout{background:rgba(239,68,68,.1);color:var(--red);border:1px solid var(--red)}
+        .btn-logout:hover{background:var(--red);color:#fff}
+        .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;padding:30px 5%}
+        .stat-card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:25px;text-align:center;transition:.3s}
+        .stat-card:hover{transform:translateY(-3px);border-color:var(--gold)}
+        .stat-num{font-size:2.5rem;font-weight:900;margin-bottom:5px}
+        .stat-label{color:var(--gray);font-size:.95rem}
+        .stat-new .stat-num{color:var(--blue)}
+        .stat-progress .stat-num{color:var(--orange)}
+        .stat-done .stat-num{color:var(--green)}
+        .stat-total .stat-num{color:var(--gold)}
+        .filter-bar{display:flex;gap:10px;padding:0 5% 20px;flex-wrap:wrap}
+        .filter-btn{padding:10px 24px;background:var(--card);border:1px solid var(--border);border-radius:30px;color:var(--gray);font-family:'Cairo',sans-serif;font-weight:600;font-size:.9rem;cursor:pointer;transition:.3s}
+        .filter-btn:hover,.filter-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(212,175,55,.08)}
+        .orders-container{padding:0 5% 40px}
+        .empty-state{text-align:center;padding:60px 20px;color:var(--gray)}
+        .empty-icon{font-size:4rem;margin-bottom:15px;opacity:.5}
+        .order-card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:25px;margin-bottom:15px;transition:.3s;animation:fadeIn .4s ease}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+        .order-card:hover{border-color:#444}
+        .order-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:15px;flex-wrap:wrap;gap:10px}
+        .order-service{font-size:1.2rem;font-weight:700;color:var(--gold)}
+        .order-date{color:var(--gray);font-size:.85rem}
+        .order-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+        .order-detail{background:var(--black);border-radius:10px;padding:12px 16px}
+        .detail-label{font-size:.75rem;color:var(--gray);margin-bottom:4px}
+        .detail-value{font-weight:700;font-size:1rem}
+        .order-notes{background:var(--black);border-radius:10px;padding:12px 16px;margin-bottom:18px;color:#ccc;font-size:.95rem}
+        .order-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+        .status-badge{padding:6px 18px;border-radius:20px;font-size:.85rem;font-weight:700}
+        .status-new{background:rgba(59,130,246,.15);color:var(--blue);border:1px solid var(--blue)}
+        .status-progress{background:rgba(245,158,11,.15);color:var(--orange);border:1px solid var(--orange)}
+        .status-done{background:rgba(37,211,102,.15);color:var(--green);border:1px solid var(--green)}
+        .action-btn{padding:8px 18px;border-radius:10px;font-family:'Cairo',sans-serif;font-weight:600;font-size:.85rem;cursor:pointer;transition:.3s;border:1px solid;background:0 0}
+        .action-progress{color:var(--orange);border-color:var(--orange)}.action-progress:hover{background:var(--orange);color:var(--black)}
+        .action-done{color:var(--green);border-color:var(--green)}.action-done:hover{background:var(--green);color:var(--black)}
+        .action-delete{color:var(--red);border-color:var(--red)}.action-delete:hover{background:var(--red);color:#fff}
+        .action-whatsapp{color:#25D366;border-color:#25D366}.action-whatsapp:hover{background:#25D366;color:#fff}
+        .loading{text-align:center;padding:60px;color:var(--gold);font-size:1.2rem}
+        .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--card);border:1px solid var(--gold);color:var(--gold);padding:14px 30px;border-radius:12px;font-weight:700;z-index:9999;transition:.4s;pointer-events:none}
+        .toast.show{transform:translateX(-50%) translateY(0)}
+        @media(max-width:768px){.dash-header{flex-direction:column;gap:12px}.order-top{flex-direction:column}.stats-grid{grid-template-columns:repeat(2,1fr)}.order-actions{width:100%}.action-btn{flex:1;text-align:center}}
+    </style>
+</head>
+<body>
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <h1>Idea to Web</h1>
+            <p>دخول لوحة تحكم الأدمن</p>
+            <input type="password" id="adminPass" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter')login()">
+            <button class="login-btn" onclick="login()">دخول</button>
+            <div class="login-error" id="loginError">كلمة المرور غلط</div>
+        </div>
+    </div>
+
+    <div class="dashboard" id="dashboardScreen">
+        <div class="dash-header">
+            <div class="dash-brand">
+                <div>
+                    <h1>Idea to Web</h1>
+                    <span>لوحة تحكم الأدمن</span>
+                </div>
+            </div>
+            <div class="dash-actions">
+                <button class="btn-dash btn-site" onclick="window.open('/','_blank')">الموقع</button>
+                <button class="btn-dash btn-refresh" onclick="playNotifSound()">&#128276;</button>
+                <button class="btn-dash btn-refresh" onclick="loadOrders()">تحديث</button>
+                <button class="btn-dash btn-logout" onclick="logout()">خروج</button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card stat-total"><div class="stat-num" id="statTotal">0</div><div class="stat-label">إجمالي الأوردرات</div></div>
+            <div class="stat-card stat-new"><div class="stat-num" id="statNew">0</div><div class="stat-label">جديد</div></div>
+            <div class="stat-card stat-progress"><div class="stat-num" id="statProgress">0</div><div class="stat-label">قيد التنفيذ</div></div>
+            <div class="stat-card stat-done"><div class="stat-num" id="statDone">0</div><div class="stat-label">مكتمل</div></div>
+        </div>
+
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterOrders('الكل',this)">الكل</button>
+            <button class="filter-btn" onclick="filterOrders('جديد',this)">جديد</button>
+            <button class="filter-btn" onclick="filterOrders('قيد التنفيذ',this)">قيد التنفيذ</button>
+            <button class="filter-btn" onclick="filterOrders('مكتمل',this)">مكتمل</button>
+        </div>
+
+        <div class="orders-container" id="ordersContainer">
+            <div class="loading">جاري تحميل الأوردرات</div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const firebaseConfig={apiKey:"AIzaSyB-oFIAuJgb7nnJ-qdXm1sEOx6M87ixOZg",authDomain:"ragab-1ddd6.firebaseapp.com",databaseURL:"https://ragab-1ddd6-default-rtdb.firebaseio.com",projectId:"ragab-1ddd6",storageBucket:"ragab-1ddd6.firebasestorage.app",messagingSenderId:"680818474787",appId:"1:680818474787:web:ff41f006052c0c121f9696",measurementId:"G-50TRQ8RE3V"};
+        firebase.initializeApp(firebaseConfig);
+        const db=firebase.database();
+        const ADMIN_PASSWORD='ragab2024';
+        let allOrders=[],currentFilter='الكل',ordersListener=null,lastOrderCount=0;
+
+        if(sessionStorage.getItem('adminLoggedIn')==='true')showDashboard();
+
+        function login(){if(document.getElementById('adminPass').value===ADMIN_PASSWORD){sessionStorage.setItem('adminLoggedIn','true');showDashboard()}else{document.getElementById('loginError').style.display='block';document.getElementById('adminPass').style.borderColor='var(--red)';setTimeout(()=>{document.getElementById('loginError').style.display='none';document.getElementById('adminPass').style.borderColor='var(--border)'},3000)}}
+
+        function logout(){sessionStorage.removeItem('adminLoggedIn');if(ordersListener){ordersListener();ordersListener=null}document.getElementById('dashboardScreen').style.display='none';document.getElementById('loginScreen').style.display='flex';document.getElementById('adminPass').value=''}
+
+        function showDashboard(){document.getElementById('loginScreen').style.display='none';document.getElementById('dashboardScreen').style.display='block';loadOrders()}
+
+        function loadOrders(){if(ordersListener)ordersListener();document.getElementById('ordersContainer').innerHTML='<div class="loading">جاري تحميل الأوردرات</div>';ordersListener=db.ref('orders').on('value',snapshot=>{const data=snapshot.val();allOrders=data?Object.values(data):[];allOrders.sort((a,b)=>b.timestamp-a.timestamp);if(allOrders.length>lastOrderCount&&lastOrderCount>0){playNotifSound();showToast('وصل أوردر جديد!')}lastOrderCount=allOrders.length;updateStats();renderOrders()},err=>{document.getElementById('ordersContainer').innerHTML='<div class="empty-state"><div class="empty-icon">&#9888;</div><p>حصل مشكلة في التحميل<br>تأكد من إعدادات Firebase</p></div>';console.error(err)})}
+
+        function updateStats(){document.getElementById('statTotal').textContent=allOrders.length;document.getElementById('statNew').textContent=allOrders.filter(o=>o.status==='جديد').length;document.getElementById('statProgress').textContent=allOrders.filter(o=>o.status==='قيد التنفيذ').length;document.getElementById('statDone').textContent=allOrders.filter(o=>o.status==='مكتمل').length}
+
+        function filterOrders(f,btn){currentFilter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderOrders()}
+
+        function renderOrders(){const c=document.getElementById('ordersContainer');let list=currentFilter==='الكل'?allOrders:allOrders.filter(o=>o.status===currentFilter);if(!list.length){c.innerHTML='<div class="empty-state"><div class="empty-icon">&#128203;</div><p>مفيش أوردرات'+(currentFilter!=='الكل'?' بهذه الحالة':'')+'</p></div>';return}c.innerHTML=list.map(o=>{const sc=o.status==='جديد'?'status-new':o.status==='قيد التنفيذ'?'status-progress':'status-done';let act='';if(o.status==='جديد')act+='<button class="action-btn action-progress" onclick="changeStatus(\''+o.id+'\',\'قيد التنفيذ\')">قيد التنفيذ</button>';if(o.status==='قيد التنفيذ')act+='<button class="action-btn action-done" onclick="changeStatus(\''+o.id+'\',\'مكتمل\')">مكتمل</button>';if(o.status==='مكتمل')act+='<button class="action-btn action-progress" onclick="changeStatus(\''+o.id+'\',\'جديد\')">رجع جديد</button>';act+='<button class="action-btn action-whatsapp" onclick="openWhatsApp(\''+o.phone+'\')">واتساب</button>';act+='<button class="action-btn action-delete" onclick="deleteOrder(\''+o.id+'\')">حذف</button>';return'<div class="order-card"><div class="order-top"><div class="order-service">'+o.service+'</div><div class="order-date">'+o.date+'</div></div><div class="order-details"><div class="order-detail"><div class="detail-label">الاسم</div><div class="detail-value">'+o.name+'</div></div><div class="order-detail"><div class="detail-label">رقم الموبايل</div><div class="detail-value" style="direction:ltr;text-align:start">'+o.phone+'</div></div><div class="order-detail"><div class="detail-label">الدفع</div><div class="detail-value">'+o.payment+'</div></div></div>'+(o.notes?'<div class="order-notes"><div class="detail-label">ملاحظات</div>'+o.notes+'</div>':'')+'<div class="order-actions"><span class="status-badge '+sc+'">'+o.status+'</span>'+act+'</div></div>'}).join('')}
+
+        function changeStatus(id,s){db.ref('orders/'+id+'/status').set(s).then(()=>showToast('تم التحديث')).catch(()=>showToast('حصل مشكلة'))}
+
+        function deleteOrder(id){if(!confirm('متأكد إنك عايز تحذف الأوردر ده؟'))return;db.ref('orders/'+id).remove().then(()=>showToast('تم الحذف')).catch(()=>showToast('حصل مشكلة'))}
+
+        function openWhatsApp(phone){window.open('https://wa.me/2'+phone,'_blank')}
+
+        function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+
+        function playNotifSound(){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();[523.25,659.25,783.99].forEach((f,i)=>{const osc=ctx.createOscillator(),g=ctx.createGain();osc.connect(g);g.connect(ctx.destination);osc.frequency.value=f;osc.type='sine';g.gain.setValueAtTime(.3,ctx.currentTime+i*.15);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.15+.4);osc.start(ctx.currentTime+i*.15);osc.stop(ctx.currentTime+i*.15+.4)})}catch(e){}}
+    </script>
+</body>
+</html>

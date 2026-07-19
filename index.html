@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Idea to Web | Ragab Ahmed</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Playfair+Display:wght@700;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+    <style>
+        :root{--gold:#D4AF37;--gold-light:#F3E5AB;--gold-dark:#AA771C;--black:#050505;--dark-gray:#121212;--light-gray:#1a1a1a;--white:#FFF}
+        *{margin:0;padding:0;box-sizing:border-box;scroll-behavior:smooth}
+        body{font-family:'Cairo','Poppins',sans-serif;background:var(--black);color:var(--white);overflow-x:hidden}
+        body[dir="ltr"]{font-family:'Poppins','Cairo',sans-serif}
+        ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:var(--black)}::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold),var(--gold-dark));border-radius:10px}
+        header{position:fixed;top:0;width:100%;background:rgba(5,5,5,.9);backdrop-filter:blur(15px);z-index:1000;border-bottom:1px solid rgba(212,175,55,.3);padding:12px 5%;display:flex;justify-content:space-between;align-items:center}
+        .header-brand{display:flex;align-items:center;gap:12px;text-decoration:none;cursor:pointer}
+        .header-logo{height:45px;width:auto;border-radius:8px;border:1px solid var(--gold);box-shadow:0 0 10px rgba(212,175,55,.3)}
+        .logo-text{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold);font-weight:900;letter-spacing:1px}
+        .nav-wrapper{display:flex;align-items:center;gap:30px}
+        nav ul{list-style:none;display:flex;gap:22px}
+        nav ul li a{text-decoration:none;color:var(--white);font-size:1rem;transition:.3s;position:relative;cursor:pointer;font-weight:700}
+        nav ul li a:hover,nav ul li a.active{color:var(--gold)}
+        nav ul li a::after{content:'';position:absolute;bottom:-5px;left:0;width:0;height:2px;background:var(--gold);transition:.3s}
+        nav ul li a:hover::after,nav ul li a.active::after{width:100%}
+        .lang-btn{background:0 0;color:var(--gold);border:1px solid var(--gold);padding:8px 18px;border-radius:30px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;transition:.3s;display:flex;align-items:center;gap:6px}
+        .lang-btn:hover{background:var(--gold);color:var(--black);transform:scale(1.05)}
+        .section{min-height:100vh;padding:120px 5% 80px;scroll-margin-top:80px}
+        #home{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:radial-gradient(circle at center,#1a1a1a 0%,var(--black) 100%)}
+        .hero-logo-main{width:150px;height:150px;object-fit:cover;border-radius:15px;border:3px solid var(--gold);box-shadow:0 0 30px rgba(212,175,55,.4);margin-bottom:30px;animation:float 4s ease-in-out infinite}
+        @keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-15px)}100%{transform:translateY(0)}}
+        .hero-title{font-family:'Playfair Display',serif;font-size:4.5rem;color:var(--gold);text-shadow:0 0 20px rgba(212,175,55,.3);margin-bottom:20px}
+        .hero-subtitle{font-size:1.4rem;color:#e0e0e0;margin-bottom:40px;max-width:800px;line-height:1.6}
+        .hero-subtitle span{color:var(--gold);font-weight:700}
+        .btn{padding:15px 35px;font-size:1.1rem;border:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:.4s;font-family:'Cairo',sans-serif;font-weight:700;border-radius:30px;position:relative;overflow:hidden}
+        body[dir="ltr"] .btn{font-family:'Poppins',sans-serif}
+        .btn-gold{background:linear-gradient(45deg,var(--gold-dark),var(--gold),var(--gold-light),var(--gold));background-size:300% 100%;color:var(--black);box-shadow:0 4px 15px rgba(212,175,55,.4);animation:shimmer 3s linear infinite}
+        @keyframes shimmer{0%{background-position:0% 0}100%{background-position:100% 0}}
+        .btn-gold:hover{transform:scale(1.05);box-shadow:0 8px 25px rgba(212,175,55,.7)}
+        .btn-outline{background:0 0;color:var(--gold);border:2px solid var(--gold);margin-inline-end:15px}
+        .btn-outline:hover{background:var(--gold);color:var(--black);transform:scale(1.05)}
+        .section-title{text-align:center;font-family:'Playfair Display',serif;font-size:3rem;color:var(--gold);margin-bottom:20px}
+        .section-subtitle{text-align:center;font-size:1.2rem;color:#ccc;margin-bottom:50px;letter-spacing:1px}
+        .about-container{display:flex;align-items:center;justify-content:center;gap:50px;flex-wrap:wrap}
+        .about-img{width:350px;height:350px;border-radius:15px;border:4px solid var(--gold);box-shadow:0 0 30px rgba(212,175,55,.3);object-fit:cover;transition:.4s}
+        .about-img:hover{transform:scale(1.02);box-shadow:0 0 50px rgba(212,175,55,.5)}
+        .about-text{max-width:600px;font-size:1.2rem;line-height:1.8}
+        .about-text h3{color:var(--gold);margin-bottom:20px;font-size:2.2rem;font-family:'Playfair Display',serif}
+        .about-text p{margin-bottom:15px;color:#e0e0e0}
+        .grid-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:30px}
+        .card{background:linear-gradient(145deg,var(--dark-gray),var(--light-gray));padding:30px;border-radius:15px;border:1px solid #333;transition:.4s;text-align:center;position:relative;overflow:hidden}
+        .card::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(212,175,55,.1),transparent);transition:.5s}
+        .card:hover::before{left:100%}
+        .card:hover{transform:translateY(-10px);border-color:var(--gold);box-shadow:0 15px 40px rgba(212,175,55,.15)}
+        .service-icon{font-size:3rem;color:var(--gold);margin-bottom:20px}
+        .card h3{font-size:1.5rem;margin-bottom:15px;color:var(--white)}
+        .card p{color:#ccc;margin-bottom:20px;line-height:1.6}
+        .price-tag{display:inline-block;background:rgba(212,175,55,.1);color:var(--gold);padding:8px 20px;border-radius:20px;font-weight:700;font-size:1.1rem;margin-bottom:20px;border:1px solid var(--gold)}
+        .promo-badge{position:absolute;top:15px;inset-inline-start:-30px;background:var(--gold);color:var(--black);padding:5px 40px;transform:rotate(-45deg);font-weight:700;font-size:.9rem;z-index:10}
+        .card ul{list-style:none;text-align:start;margin-bottom:20px}
+        .card ul li{margin-bottom:10px;color:#ccc;border-bottom:1px dashed #333;padding-bottom:5px}
+        .price-container{margin:20px 0}
+        .old-price{text-decoration:line-through;color:#666;font-size:1.1rem;margin-inline-end:10px}
+        .new-price{color:var(--white);font-size:2.5rem;font-weight:900;font-family:'Playfair Display',serif}
+        .portfolio-item{height:250px;background:var(--dark-gray);border-radius:15px;overflow:hidden;position:relative;cursor:pointer;border:1px solid #333}
+        .portfolio-item img{width:100%;height:100%;object-fit:cover;transition:.5s;filter:grayscale(50%)}
+        .portfolio-item:hover img{transform:scale(1.1);opacity:.8;filter:grayscale(0)}
+        .portfolio-overlay{position:absolute;bottom:0;left:0;width:100%;background:linear-gradient(transparent,var(--black));padding:20px;color:var(--gold);font-weight:700;font-size:1.2rem}
+        .contact-container{display:flex;flex-direction:column;align-items:center;gap:30px}
+        .contact-btns{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+        .contact-card{background:var(--dark-gray);padding:20px 40px;border-radius:50px;border:1px solid var(--gold);color:var(--white);text-decoration:none;font-size:1.1rem;transition:.3s;display:flex;align-items:center;gap:10px}
+        .contact-card:hover{background:var(--gold);color:var(--black);transform:translateY(-5px)}
+        .whatsapp-float{position:fixed;bottom:30px;inset-inline-start:30px;background:#25D366;color:#fff;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:0 5px 15px rgba(0,0,0,.3);z-index:999;text-decoration:none;animation:pulse 2s infinite}
+        @keyframes pulse{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(37,211,102,.4)}70%{transform:scale(1.1);box-shadow:0 0 0 15px rgba(37,211,102,0)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+        footer{text-align:center;padding:30px;background:#0a0a0a;border-top:1px solid #222;color:#666;font-size:.9rem}
+        .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);z-index:2000;justify-content:center;align-items:center;padding:20px}
+        .modal-overlay.active{display:flex;animation:fadeIn .3s ease}
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+        .modal-box{background:var(--dark-gray);border:1px solid var(--gold);border-radius:20px;padding:40px;max-width:500px;width:100%;position:relative;animation:slideUp .4s ease;max-height:90vh;overflow-y:auto}
+        @keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+        .modal-close{position:absolute;top:15px;inset-inline-end:15px;background:0 0;border:1px solid #444;color:#999;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1.2rem;display:flex;align-items:center;justify-content:center;transition:.3s}
+        .modal-close:hover{border-color:#f44;color:#f44;background:rgba(255,68,68,.1)}
+        .modal-title{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--gold);margin-bottom:25px;text-align:center}
+        .choose-methods{display:flex;gap:15px;margin-bottom:10px}
+        .method-card{flex:1;background:var(--light-gray);border:2px solid #333;border-radius:15px;padding:25px 15px;text-align:center;cursor:pointer;transition:.3s}
+        .method-card:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 25px rgba(212,175,55,.15)}
+        .method-card .method-icon{font-size:2.5rem;margin-bottom:10px}
+        .method-card .method-name{font-weight:700;font-size:1.1rem;color:var(--white);margin-bottom:5px}
+        .method-card .method-desc{font-size:.8rem;color:#888}
+        .order-form{display:none}
+        .order-form.active{display:block;animation:fadeIn .3s ease}
+        .order-form .selected-service{background:rgba(212,175,55,.1);border:1px solid var(--gold);border-radius:10px;padding:12px 18px;margin-bottom:20px;color:var(--gold);font-weight:700;text-align:center;font-size:1.05rem}
+        .form-group{margin-bottom:18px}
+        .form-group label{display:block;margin-bottom:6px;color:#ccc;font-size:.95rem;font-weight:600}
+        .form-group label span{color:var(--gold)}
+        .form-group input,.form-group textarea,.form-group select{width:100%;padding:14px 18px;background:var(--light-gray);border:1px solid #333;border-radius:12px;color:var(--white);font-family:'Cairo',sans-serif;font-size:1rem;transition:.3s;outline:none}
+        .form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.15)}
+        .form-group textarea{resize:vertical;min-height:80px}
+        .form-group select option{background:var(--dark-gray);color:var(--white)}
+        .btn-submit{width:100%;padding:16px;font-size:1.15rem;margin-top:10px}
+        .btn-submit:disabled{opacity:.6;cursor:not-allowed}
+        .btn-back{background:0 0;border:1px solid #555;color:#ccc;padding:10px 20px;border-radius:30px;cursor:pointer;font-family:'Cairo',sans-serif;font-weight:600;font-size:.9rem;margin-bottom:20px;transition:.3s;display:inline-flex;align-items:center;gap:6px}
+        .btn-back:hover{border-color:var(--gold);color:var(--gold)}
+        .form-success{display:none;text-align:center;padding:30px 0}
+        .form-success.active{display:block;animation:fadeIn .5s ease}
+        .form-success .success-icon{font-size:4rem;margin-bottom:15px;color:#25D366}
+        .form-success h3{color:var(--gold);font-family:'Playfair Display',serif;font-size:1.6rem;margin-bottom:10px}
+        .form-success p{color:#ccc;font-size:1rem}
+        @media(max-width:768px){.hero-title{font-size:2.8rem}nav ul{gap:10px;flex-wrap:wrap;justify-content:center}nav ul li a{font-size:.85rem}.nav-wrapper{gap:15px}.about-container{flex-direction:column;text-align:center}.btn{font-size:1rem;padding:12px 20px}.logo-text{font-size:1.2rem}.choose-methods{flex-direction:column}.modal-box{padding:25px}}
+    </style>
+</head>
+<body>
+    <header>
+        <a class="header-brand" onclick="scrollToSection('home')">
+            <img src="https://z-cdn-media.chatglm.cn/files/f11350fc-755b-420a-be7d-00d7e23499eb.jpg?auth_key=1884455907-e15fa386d01040f2b1728a47c3ed7e0a-0-c1538bcb6169128824728dbbf2158648" alt="Idea to Web" class="header-logo">
+            <span class="logo-text">Idea to Web</span>
+        </a>
+        <div class="nav-wrapper">
+            <nav>
+                <ul>
+                    <li><a onclick="scrollToSection('home')" data-ar="الرئيسية" data-en="Home">الرئيسية</a></li>
+                    <li><a onclick="scrollToSection('about')" data-ar="من أنا" data-en="About">من أنا</a></li>
+                    <li><a onclick="scrollToSection('services')" data-ar="الخدمات" data-en="Services">الخدمات</a></li>
+                    <li><a onclick="scrollToSection('store')" data-ar="المتجر" data-en="Store">المتجر</a></li>
+                    <li><a onclick="scrollToSection('portfolio')" data-ar="أعمالي" data-en="Portfolio">أعمالي</a></li>
+                    <li><a onclick="scrollToSection('contact')" data-ar="تواصل" data-en="Contact">تواصل</a></li>
+                </ul>
+            </nav>
+            <button class="lang-btn" onclick="toggleLanguage()"><span>🌐</span><span id="langText">English</span></button>
+        </div>
+    </header>
+
+    <div class="modal-overlay" id="orderModal">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div id="stepChoose">
+                <h2 class="modal-title" data-ar="اختر طريقة الطلب" data-en="Choose Order Method">اختر طريقة الطلب</h2>
+                <div class="choose-methods">
+                    <div class="method-card" onclick="goToWhatsApp()">
+                        <div class="method-icon">💬</div>
+                        <div class="method-name" data-ar="واتساب" data-en="WhatsApp">واتساب</div>
+                        <div class="method-desc" data-ar="تواصل مباشر وسريع" data-en="Direct & fast">تواصل مباشر وسريع</div>
+                    </div>
+                    <div class="method-card" onclick="goToOnlineForm()">
+                        <div class="method-icon">📋</div>
+                        <div class="method-name" data-ar="أونلاين" data-en="Online">أونلاين</div>
+                        <div class="method-desc" data-ar="املأ الفورم وأرسل الطلب" data-en="Fill form & submit">املأ الفورم وأرسل الطلب</div>
+                    </div>
+                </div>
+            </div>
+            <div class="order-form" id="stepForm">
+                <button class="btn-back" onclick="backToChoose()"><span>&rarr;</span><span data-ar="رجوع" data-en="Back">رجوع</span></button>
+                <h2 class="modal-title" data-ar="اطلب أونلاين" data-en="Order Online">اطلب أونلاين</h2>
+                <div class="selected-service" id="selectedServiceName"></div>
+                <form id="orderForm" onsubmit="submitOrder(event)">
+                    <div class="form-group">
+                        <label data-ar="الاسم الكامل <span>*</span>" data-en="Full Name <span>*</span>">الاسم الكامل <span>*</span></label>
+                        <input type="text" id="custName" required data-placeholder-ar="مثال: أحمد محمد" data-placeholder-en="e.g. Ahmed Mohamed" placeholder="مثال: أحمد محمد">
+                    </div>
+                    <div class="form-group">
+                        <label data-ar="رقم الموبايل <span>*</span>" data-en="Phone Number <span>*</span>">رقم الموبايل <span>*</span></label>
+                        <input type="tel" id="custPhone" required data-placeholder-ar="مثال: 01012345678" data-placeholder-en="e.g. 01012345678" placeholder="مثال: 01012345678">
+                    </div>
+                    <div class="form-group">
+                        <label data-ar="طريقة الدفع المفضلة" data-en="Preferred Payment">طريقة الدفع المفضلة</label>
+                        <select id="custPayment">
+                            <option value="">اختر...</option>
+                            <option value="فودافون كاش">فودافون كاش</option>
+                            <option value="إنستاباي">إنستاباي</option>
+                            <option value="تحويل بنكي">تحويل بنكي</option>
+                            <option value="USDT">USDT (كريبتو)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label data-ar="ملاحظات إضافية" data-en="Additional Notes">ملاحظات إضافية</label>
+                        <textarea id="custNotes" data-placeholder-ar="اكتب أي تفاصيل..." data-placeholder-en="Write details..." placeholder="اكتب أي تفاصيل إضافية..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-gold btn-submit" id="submitBtn" data-ar="إرسال الطلب" data-en="Submit Order">إرسال الطلب</button>
+                </form>
+            </div>
+            <div class="form-success" id="stepSuccess">
+                <div class="success-icon">&#10003;</div>
+                <h3 data-ar="تم إرسال طلبك بنجاح!" data-en="Order Submitted!">تم إرسال طلبك بنجاح!</h3>
+                <p data-ar="هنتواصل معاك في أقرب وقت إن شاء الله" data-en="We'll contact you ASAP">هنتواصل معاك في أقرب وقت إن شاء الله</p>
+            </div>
+        </div>
+    </div>
+
+    <section id="home" class="section">
+        <img src="https://z-cdn-media.chatglm.cn/files/f11350fc-755b-420a-be7d-00d7e23499eb.jpg?auth_key=1884455907-e15fa386d01040f2b1728a47c3ed7e0a-0-c1538bcb6169128824728dbbf2158648" alt="Ragab Ahmed" class="hero-logo-main">
+        <h1 class="hero-title">Idea to Web</h1>
+        <p class="hero-subtitle" data-ar="نحول أفكارك إلى واقع رقمي مذهل. تصميم مواقع، فيديوهات، وهوية بصرية على أعلى مستوى من الاحترافية." data-en="Transforming Your Ideas into Digital Reality. Web, Video & Brand Design at the highest level.">نحول أفكارك إلى واقع رقمي مذهل. تصميم مواقع، فيديوهات، وهوية بصرية على أعلى مستوى من الاحترافية.</p>
+        <div>
+            <a class="btn btn-outline" onclick="scrollToSection('store')" data-ar="شاهد العروض" data-en="View Offers">شاهد العروض</a>
+            <a href="https://wa.me/201018060641" target="_blank" class="btn btn-gold" data-ar="تواصل عبر واتساب" data-en="Contact on WhatsApp">تواصل عبر واتساب</a>
+        </div>
+    </section>
+
+    <section id="about" class="section">
+        <h2 class="section-title" data-ar="من أنا" data-en="About Me">من أنا</h2>
+        <div class="about-container">
+            <img src="https://z-cdn-media.chatglm.cn/files/f11350fc-755b-420a-be7d-00d7e23499eb.jpg?auth_key=1884455907-e15fa386d01040f2b1728a47c3ed7e0a-0-c1538bcb6169128824728dbbf2158648" alt="Ragab Ahmed" class="about-img">
+            <div class="about-text">
+                <h3>Ragab Ahmed | رجب أحمد</h3>
+                <p data-ar="أنا رجب أحمد، مؤسس Idea to Web. شغوف بالتحويل الفكري البسيط إلى تحفة رقمية تنطق بالاحترافية." data-en="I am Ragab Ahmed, founder of Idea to Web. Passionate about transforming simple ideas into digital masterpieces.">أنا رجب أحمد، مؤسس Idea to Web. شغوف بالتحويل الفكري البسيط إلى تحفة رقمية تنطق بالاحترافية.</p>
+                <p data-ar="أتخصص في تصميم وتطوير المواقع، المونتاج وتصميم الفيديوهات، صناعة الصور والهوية البصرية، وتصميم المنيوهات." data-en="I specialize in web development, video editing, graphic design, brand identity, and menu design.">أتخصص في تصميم وتطوير المواقع الإلكترونية، المونتاج وتصميم الفيديوهات، صناعة الصور والهوية البصرية، وتصميم المنيوهات على أعلى مستوى.</p>
+                <p data-ar="هدفي ليس تقديم خدمة، بل بناء تجربة رقمية تجعل علامتك التجارية تبرز وسط المنافسين." data-en="My goal is to build a digital experience that makes your brand stand out.">هدفي ليس تقديم خدمة، بل بناء تجربة رقمية تجعل علامتك التجارية تبرز وسط المنافسين.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="section">
+        <h2 class="section-title" data-ar="خدماتي" data-en="My Services">خدماتي</h2>
+        <p class="section-subtitle" data-ar="حلول رقمية متكاملة لنجاح مشروعك" data-en="Comprehensive digital solutions for your success">حلول رقمية متكاملة لنجاح مشروعك</p>
+        <div class="grid-container">
+            <div class="card"><div class="service-icon">🌐</div><h3 data-ar="تصميم المواقع" data-en="Web Design">تصميم المواقع</h3><p data-ar="تصميم واجهات مستخدم احترافية، متاجر إلكترونية، وصفحات هبوط متجاوبة." data-en="Professional UI/UX, e-commerce, and responsive landing pages.">تصميم واجهات مستخدم احترافية، متاجر إلكترونية، وصفحات هبوط متجاوبة.</p><div class="price-tag">يبدأ من 20$</div></div>
+            <div class="card"><div class="service-icon">🎬</div><h3 data-ar="تصميم الفيديوهات" data-en="Video Production">تصميم الفيديوهات</h3><p data-ar="مونتاج احترافي، إعلانات ترويجية، وفيديوهات سوشيال ميديا." data-en="Professional editing, ads, and social media videos.">مونتاج احترافي، إعلانات ترويجية، وفيديوهات سوشيال ميديا.</p><div class="price-tag">يبدأ من 2$</div></div>
+            <div class="card"><div class="service-icon">🎨</div><h3 data-ar="تصميم الصور والهوية" data-en="Graphic Design">تصميم الصور والهوية</h3><p data-ar="هوية بصرية كاملة، تصميمات سوشيال ميديا، وإعلانات ترويجية." data-en="Brand identity, social media designs, and ads.">هوية بصرية كاملة، تصميمات سوشيال ميديا، وإعلانات ترويجية.</p><div class="price-tag">يبدأ من 5$</div></div>
+            <div class="card"><div class="service-icon">📜</div><h3 data-ar="تصميم المنيهات" data-en="Menu Design">تصميم المنيهات</h3><p data-ar="منيوهات PDF تفاعلي، وأيقونات مخصصة." data-en="Interactive PDF menus and custom icons.">منيوهات مطاعم وكافيهات PDF تفاعلي، وأيقونات مخصصة.</p><div class="price-tag">يبدأ من 20$</div></div>
+        </div>
+    </section>
+
+    <section id="store" class="section">
+        <h2 class="section-title" data-ar="المتجر والعروض" data-en="Store & Offers">المتجر والعروض</h2>
+        <p class="section-subtitle" data-ar="باقات متكاملة لنجاح مشروعك" data-en="Tailored packages for your success">باقات متكاملة مصممة خصيصاً لنجاح مشروعك</p>
+        <div class="grid-container">
+            <div class="card">
+                <div class="promo-badge" data-ar="عرض خاص" data-en="Special">عرض خاص</div>
+                <h3 data-ar="انشاء موقع الكتروني" data-en="Website Creation">انشاء موقع الكتروني</h3>
+                <ul><li>تصميم موقع الكتروني</li><li>تصميم لوجو احترافي للموقع</li><li>رفع الموقع على الاستضافة</li></ul>
+                <div class="price-container"><span class="old-price">$50</span><span class="new-price">$20</span></div>
+                <a class="btn btn-gold" onclick="openOrderModal('انشاء موقع الكتروني - $20')" data-ar="اطلب الآن" data-en="Order Now">اطلب الآن</a>
+            </div>
+            <div class="card">
+                <div class="promo-badge" data-ar="الأكثر طلباً" data-en="Best Seller">الأكثر طلباً</div>
+                <h3 data-ar="باقة المطاعم" data-en="Restaurant Pack">باقة المطاعم</h3>
+                <ul><li>تصميم منيو PDF تفاعلي</li><li>تصميم لوجو للمطعم</li><li>تصنيع أيقونات مخصصة</li><li>5 صور دعائية للمنيو</li><li>عمل ويب سايت للمطعم</li></ul>
+                <div class="price-container"><span class="old-price">$50</span><span class="new-price">$20</span></div>
+                <a class="btn btn-gold" onclick="openOrderModal('باقة المطاعم - $20')" data-ar="اطلب الآن" data-en="Order Now">اطلب الآن</a>
+            </div>
+            <div class="card">
+                <h3 data-ar="باقة الشركات VIP" data-en="VIP Company Pack">باقة الشركات VIP</h3>
+                <ul><li>Web site للشركه رسمي وموثق</li><li>مربوط بالعلامه التجاريه</li><li>هيكون في العملاء كلهم والتعامل من خلاله</li></ul>
+                <div class="price-container"><span class="new-price">$49</span></div>
+                <a class="btn btn-gold" onclick="openOrderModal('باقة الشركات VIP - $49')" data-ar="اطلب الآن" data-en="Order Now">اطلب الآن</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="portfolio" class="section">
+        <h2 class="section-title" data-ar="معرض الأعمال" data-en="Portfolio">معرض الأعمال</h2>
+        <div class="grid-container">
+            <div class="portfolio-item"><img src="https://via.placeholder.com/600x400/121212/D4AF37?text=Web+Design" alt="Work 1"><div class="portfolio-overlay" data-ar="تصميم موقع شركة" data-en="Web Design">تصميم موقع شركة</div></div>
+            <div class="portfolio-item"><img src="https://via.placeholder.com/600x400/121212/D4AF37?text=Video+Edit" alt="Work 2"><div class="portfolio-overlay" data-ar="مونتاج فيديو إعلاني" data-en="Video Production">مونتاج فيديو إعلاني</div></div>
+            <div class="portfolio-item"><img src="https://via.placeholder.com/600x400/121212/D4AF37?text=Graphic+Design" alt="Work 3"><div class="portfolio-overlay" data-ar="هوية بصرية" data-en="Brand Identity">هوية بصرية</div></div>
+            <div class="portfolio-item"><img src="https://via.placeholder.com/600x400/121212/D4AF37?text=Menu+Design" alt="Work 4"><div class="portfolio-overlay" data-ar="تصميم منيو مطعم" data-en="Menu Design">تصميم منيو مطعم</div></div>
+        </div>
+    </section>
+
+    <section id="contact" class="section">
+        <h2 class="section-title" data-ar="تواصل معي" data-en="Contact Me">تواصل معي</h2>
+        <div class="contact-container">
+            <p style="font-size:1.3rem;max-width:600px;text-align:center;color:#ccc" data-ar="جاهز لتحويل فكرتك إلى واقع؟ تواصل معي الآن:" data-en="Ready to turn your idea into reality? Contact me now:">جاهز لتحويل فكرتك إلى واقع؟ تواصل معي الآن عبر القنوات التالية:</p>
+            <div class="contact-btns">
+                <a href="https://wa.me/201018060641" target="_blank" class="contact-card">📱 <span>واتساب: 01018060641</span></a>
+                <a href="tel:+201018060641" class="contact-card">☎️ <span data-ar="اتصال مباشر" data-en="Direct Call">اتصال مباشر</span></a>
+            </div>
+            <div class="contact-btns">
+                <a href="https://www.facebook.com/profile.php?id=61592050224903" target="_blank" class="contact-card">🌐 <span>صفحة Idea to Web</span></a>
+                <a href="https://www.facebook.com/ragab.ahmed.ragab.661257/" target="_blank" class="contact-card">👤 <span data-ar="حسابي الشخصي" data-en="My Profile">حسابي الشخصي</span></a>
+            </div>
+        </div>
+    </section>
+
+    <a href="https://wa.me/201018060641" target="_blank" class="whatsapp-float">💬</a>
+    <footer><p data-ar="© 2024 Idea to Web - تصميم وتطوير رجب أحمد. جميع الحقوق محفوظة." data-en="© 2024 Idea to Web - Designed by Ragab Ahmed. All Rights Reserved.">© 2024 Idea to Web - تصميم وتطوير رجب أحمد. جميع الحقوق محفوظة.</p></footer>
+
+    <script>
+        const firebaseConfig={apiKey:"AIzaSyB-oFIAuJgb7nnJ-qdXm1sEOx6M87ixOZg",authDomain:"ragab-1ddd6.firebaseapp.com",databaseURL:"https://ragab-1ddd6-default-rtdb.firebaseio.com",projectId:"ragab-1ddd6",storageBucket:"ragab-1ddd6.firebasestorage.app",messagingSenderId:"680818474787",appId:"1:680818474787:web:ff41f006052c0c121f9696",measurementId:"G-50TRQ8RE3V"};
+        firebase.initializeApp(firebaseConfig);
+        const db=firebase.database();
+        let currentLang='ar',selectedService='';
+
+        function scrollToSection(id){const s=document.getElementById(id);if(s)window.scrollTo({top:s.offsetTop-70,behavior:'smooth'})}
+
+        function toggleLanguage(){currentLang=currentLang==='ar'?'en':'ar';applyLanguage()}
+        function applyLanguage(){const lt=document.getElementById('langText');if(currentLang==='en'){document.body.setAttribute('dir','ltr');document.body.setAttribute('lang','en');lt.textContent='العربية'}else{document.body.setAttribute('dir','rtl');document.body.setAttribute('lang','ar');lt.textContent='English'}document.querySelectorAll('[data-ar]').forEach(el=>{const t=currentLang==='en'?el.getAttribute('data-en'):el.getAttribute('data-ar');if(t)el.textContent=t});document.querySelectorAll('[data-placeholder-ar]').forEach(el=>{const p=currentLang==='en'?el.getAttribute('data-placeholder-en'):el.getAttribute('data-placeholder-ar');if(p)el.placeholder=p})}
+
+        window.addEventListener('scroll',()=>{const sections=document.querySelectorAll('.section'),links=document.querySelectorAll('nav ul li a');let cur='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id});links.forEach(l=>{l.classList.remove('active');if(l.getAttribute('onclick')&&l.getAttribute('onclick').includes(cur))l.classList.add('active')})});
+
+        function openOrderModal(s){selectedService=s;document.getElementById('selectedServiceName').textContent=s;document.getElementById('orderModal').classList.add('active');document.getElementById('stepChoose').style.display='block';document.getElementById('stepForm').classList.remove('active');document.getElementById('stepSuccess').classList.remove('active');document.body.style.overflow='hidden'}
+        function closeModal(){document.getElementById('orderModal').classList.remove('active');document.body.style.overflow='';document.getElementById('orderForm').reset()}
+        document.getElementById('orderModal').addEventListener('click',function(e){if(e.target===this)closeModal()});
+        function goToWhatsApp(){window.open('https://wa.me/201018060641?text='+encodeURIComponent('أرغب في طلب: '+selectedService),'_blank');closeModal()}
+        function goToOnlineForm(){document.getElementById('stepChoose').style.display='none';document.getElementById('stepForm').classList.add('active')}
+        function backToChoose(){document.getElementById('stepForm').classList.remove('active');document.getElementById('stepChoose').style.display='block'}
+
+        async function submitOrder(e){e.preventDefault();const btn=document.getElementById('submitBtn');btn.disabled=true;btn.textContent=currentLang==='ar'?'جاري الإرسال...':'Sending...';const order={id:Date.now().toString(),service:selectedService,name:document.getElementById('custName').value.trim(),phone:document.getElementById('custPhone').value.trim(),payment:document.getElementById('custPayment').value||'لم يحدد',notes:document.getElementById('custNotes').value.trim(),status:'جديد',date:new Date().toLocaleString('ar-EG',{timeZone:'Africa/Cairo'}),timestamp:Date.now()};try{await db.ref('orders/'+order.id).set(order);document.getElementById('stepForm').classList.remove('active');document.getElementById('stepSuccess').classList.add('active');document.getElementById('orderForm').reset();setTimeout(closeModal,3000)}catch(err){alert(currentLang==='ar'?'حصل مشكلة، حاول تاني':'Error, try again');console.error(err)}btn.disabled=false;btn.textContent=currentLang==='ar'?'إرسال الطلب':'Submit Order'}
+    </script>
+</body>
+</html>
